@@ -118,6 +118,12 @@ export const messages: Record<string, string> = {
     "Linkul nu mai este valid. Solicitați un link nou în același browser.",
   missing: "Profilul lipsește. Contactați administratorul.",
   saved: "Modificările au fost salvate.",
+  partial:
+    "Drona a fost creată. Fotografia nu s-a încărcat. Încearcă din nou în galeria de mai jos.",
+  imageUpload:
+    "Fotografia nu a putut fi încărcată. Verificați fișierul și permisiunile pentru stocare.",
+  booked:
+    "Cererea a fost înregistrată. Intervalul este rezervat până la soluționarea cererii.",
   image: "Alegeți o imagine JPEG, PNG sau WebP de cel mult 5 MB.",
   error: "Operația nu a reușit. Încercați din nou.",
   setup: "Conexiunea la Supabase nu este configurată.",

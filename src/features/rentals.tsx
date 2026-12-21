@@ -188,7 +188,11 @@ export async function Rental({
           </details>
         )}
         {admin && a.status === "confirmed" && (
-          <form action={action} className="stack">
+          <form
+            key={c?.inspected_at ?? "new"}
+            action={action}
+            className="stack"
+          >
             <input type="hidden" name="inspect" value="1" />
             <p>
               Bifați doar verificările reușite. O căsuță nebifată blochează

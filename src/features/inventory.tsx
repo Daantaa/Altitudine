@@ -11,7 +11,8 @@ import {
 } from "@/components/ui";
 import { Submit } from "@/components/forms";
 import { Photo, photos } from "./catalog";
-import { save, photo } from "./manage";
+import { ResourceForm } from "@/components/resource-form";
+import { photo } from "./manage";
 import Link from "next/link";
 const names = { drone: "Drone", locatii: "Locații", clienti: "Clienți" };
 export async function Inventory({
@@ -177,7 +178,7 @@ export async function Editor({
         {fresh ? "Adaugă" : "Editează"} {fleet ? "drona" : "locația"}
       </h1>
       <Notice msg={msg} />
-      <form className="panel stack" action={save.bind(null, fleet, id)}>
+      <ResourceForm key={id} fleet={fleet} id={id}>
         {fleet ? (
           <>
             <label>
@@ -222,9 +223,9 @@ export async function Editor({
                 Greutate (kg)
                 <input
                   required
-                  type="number"
-                  min="0.001"
-                  step="0.001"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0,249"
                   name="weight_kg"
                   defaultValue={d?.weight_kg}
                 />
@@ -233,9 +234,9 @@ export async function Editor({
                 Tarif (MDL/oră)
                 <input
                   required
-                  type="number"
-                  min="0.01"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="150,50"
                   name="hourly_price_mdl"
                   defaultValue={d?.hourly_price_mdl}
                 />
@@ -289,8 +290,27 @@ export async function Editor({
           />
           Activă
         </label>
-        <Submit confirm="Salvezi aceste date?">Salvează</Submit>
-      </form>
+        {fleet && fresh && (
+          <label>
+            Fotografie publică (opțional)
+            <input
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+            <small>
+              JPEG, PNG sau WebP, maximum 5 MB. Poți adăuga și alte imagini după
+              salvare.
+            </small>
+          </label>
+        )}
+        {!fleet && (
+          <p>
+            Locația apare în formularul de rezervare doar dacă bifezi atât
+            „Activă”, cât și „Permisă pentru ridicare”.
+          </p>
+        )}
+      </ResourceForm>
       {d && (
         <>
           <h3>Galerie foto</h3>

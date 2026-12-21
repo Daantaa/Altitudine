@@ -1,8 +1,16 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useTransition } from "react";
 import { request } from "@/features/booking";
-import { estimate, money, period, messages, type Row } from "@/lib/domain";
-import { Submit } from "./forms";
+import {
+  date,
+  estimate,
+  money,
+  period,
+  messages,
+  type Row,
+} from "@/lib/domain";
+import { Button } from "./ui/button";
+
 export function Reserve({
   d,
   points,
@@ -10,92 +18,129 @@ export function Reserve({
   d: Row<"drones">;
   points: Row<"locations">[];
 }) {
-  const [msg, set] = useState("");
-  const [start, a] = useState(""),
-    [end, b] = useState(""),
-    [location, l] = useState("");
-  const [now] = useState(() => Date.now());
-  const version = useRef(0);
-  const t = period(start, end, now);
-  const ok = msg === "ok";
+  const [msg, setMessage] = useState("");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [location, setLocation] = useState(
+    points.length === 1 ? points[0].id : "",
+  );
+  const [pending, submit] = useTransition();
+  const [now, setNow] = useState(() => Date.now());
+  const interval = period(start, end, now);
+  const point = points.find((p) => p.id === location);
+  const confirmed = msg === "ok";
+  function resetCheck() {
+    setMessage("");
+    setNow(Date.now());
+  }
   return (
     <form
       className="stack panel"
-      onChange={() => {
-        set("");
-        version.current++;
-      }}
-      action={async (f) => {
-        const before = version.current;
-        const answer = await request(f);
-        if (before !== version.current) return;
-        set(answer);
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!point || pending) return;
+        if (!period(start, end)) {
+          setMessage("interval");
+          setNow(Date.now());
+          return;
+        }
+        const data = new FormData(event.currentTarget);
+        data.set("mode", confirmed ? "book" : "check");
+        data.set("d", d.id);
+        data.set("rate", String(d.hourly_price_mdl));
+        submit(async () => {
+          const answer = await request(data);
+          setMessage(answer);
+        });
       }}
     >
-      <input name="d" type="hidden" value={d.id} />
-      <input name="rate" type="hidden" value={d.hourly_price_mdl} />
-      <input name="mode" type="hidden" value={ok ? "book" : "check"} />
-      <label>
-        Punct de ridicare
-        <select
-          name="l"
-          required
-          value={location}
-          onChange={(e) => l(e.target.value)}
-        >
-          <option value="">Alege locația</option>
-          {points.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}, {x.city}, {x.address}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p>Ora locală din Chișinău</p>
-      <div className="duo">
+      <fieldset className="stack" disabled={pending} onChange={resetCheck}>
         <label>
-          Început
-          <input
-            type="datetime-local"
+          Punct de ridicare
+          <select
+            name="l"
             required
-            name="start"
-            value={start}
-            onChange={(e) => a(e.target.value)}
-          />
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          >
+            <option value="">Alege locația</option>
+            {points.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}, {x.city}, {x.address}
+              </option>
+            ))}
+          </select>
         </label>
-        <label>
-          Sfârșit
-          <input
-            type="datetime-local"
-            required
-            name="end"
-            value={end}
-            onChange={(e) => b(e.target.value)}
-          />
-        </label>
-      </div>
-      {t ? (
-        <div>
-          {money(d.hourly_price_mdl)}/oră × {Math.floor(t.seconds / 3600)} h{" "}
-          {(t.seconds / 60) % 60} min
-          <h3>Total estimat · {estimate(d.hourly_price_mdl, t.seconds)}</h3>
+        <p>Ora locală din Chișinău · Alege un interval în viitor.</p>
+        <div className="duo">
+          <label>
+            Început
+            <input
+              type="datetime-local"
+              required
+              name="start"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+          </label>
+          <label>
+            Sfârșit
+            <input
+              type="datetime-local"
+              required
+              name="end"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+          </label>
+        </div>
+      </fieldset>
+      {interval ? (
+        <div className="stack">
+          <div>
+            {money(d.hourly_price_mdl)}/oră ×{" "}
+            {Math.floor(interval.seconds / 3600)} h{" "}
+            {(interval.seconds / 60) % 60} min
+          </div>
+          <h3>
+            Total estimat · {estimate(d.hourly_price_mdl, interval.seconds)}
+          </h3>
         </div>
       ) : start && end ? (
-        <p>{messages.interval}</p>
+        <p role="alert">{messages.interval}</p>
       ) : null}
-      {msg && (
-        <p className="notice" role="status">
-          {ok
-            ? "Interval disponibil la verificare. Predarea depinde de returnarea dronei și de inspecție."
-            : messages[msg]}
-        </p>
+      {confirmed && interval && point ? (
+        <div className="notice" role="status">
+          <strong>Interval disponibil la verificare</strong>
+          <p>
+            {point.name}, {point.city}, {point.address}
+          </p>
+          <p>
+            {date(interval.s)} – {date(interval.e)}
+          </p>
+          <p>
+            Trimiterea cererii rezervă intervalul. Ridicarea necesită
+            confirmare, returnarea dronei de la clientul anterior și o inspecție
+            reușită.
+          </p>
+        </div>
+      ) : (
+        msg &&
+        msg !== "interval" && (
+          <p className="notice" role="alert">
+            {messages[msg]}
+          </p>
+        )
       )}
-      <Submit
-        disabled={!t || !location}
-        confirm={ok ? "Trimiți cererea de închiriere?" : undefined}
-      >
-        {ok ? "Confirmă și trimite cererea" : "Verifică disponibilitatea"}
-      </Submit>
+      <Button type="submit" disabled={!interval || !point || pending}>
+        {pending
+          ? confirmed
+            ? "Se trimite cererea…"
+            : "Se verifică…"
+          : confirmed
+            ? "Confirmă și trimite cererea"
+            : "Verifică disponibilitatea"}
+      </Button>
     </form>
   );
 }

@@ -44,11 +44,22 @@ export default async function Page({ params, searchParams }: Detail) {
         <Specs d={d} />
         <p>{d.description}</p>
         <h3>{money(d.hourly_price_mdl)}/oră</h3>
-        <CTA
-          href={user ? "/client/rezervare/" + id : "/autentificare?drone=" + id}
-        >
-          Rezervă această dronă
-        </CTA>
+        {user?.role === "admin" ? (
+          <>
+            <CTA href={"/admin/drone/" + id}>Editează drona</CTA>
+            <p>
+              Pentru a trimite o cerere, autentifică-te cu un cont de client.
+            </p>
+          </>
+        ) : (
+          <CTA
+            href={
+              user ? "/client/rezervare/" + id : "/autentificare?drone=" + id
+            }
+          >
+            Rezervă această dronă
+          </CTA>
+        )}
       </div>
     </section>
   );

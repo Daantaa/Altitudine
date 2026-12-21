@@ -29,13 +29,33 @@ export async function request(f: FormData) {
   if (!time) return "interval";
   const { s, e } = time;
   if (f.get("mode") !== "book") {
-    const check = await db.rpc("available", { d, s, e });
-    return check.error ? "error" : check.data ? "ok" : "conflict";
+    if (f.get("mode") !== "check") return "invalid";
+    const [check, point, drone] = await Promise.all([
+      db.rpc("available", { d, s, e }),
+      db
+        .from("locations")
+        .select("id")
+        .eq("id", l)
+        .eq("is_active", true)
+        .eq("is_permitted", true)
+        .maybeSingle(),
+      db
+        .from("drones")
+        .select("hourly_price_mdl")
+        .eq("id", d)
+        .eq("is_active", true)
+        .maybeSingle(),
+    ]);
+    if (check.error || point.error || drone.error) return "error";
+    if (!drone.data || !point.data) return "unavailable";
+    if (drone.data.hourly_price_mdl !== rate) return "rate";
+    return check.data ? "ok" : "conflict";
   }
   const { data, error } = await db.rpc("book", { d, l, s, e, rate });
   if (error) return problem(error);
   revalidatePath("/client", "layout");
-  redirect("/client/inchirieri/" + data);
+  revalidatePath("/admin", "layout");
+  redirect("/client/inchirieri/" + data + "?msg=booked");
 }
 export async function edit(id: string, f: FormData) {
   const { user, db } = await guard();

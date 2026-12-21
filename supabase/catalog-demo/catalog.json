@@ -1,0 +1,122 @@
+[
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63301",
+    "model": "Demo · Lumen Mini",
+    "description": "Dronă compactă pentru fotografii de călătorie și panorame.",
+    "category": "Fotografie",
+    "autonomy_minutes": 28,
+    "weight_kg": 0.249,
+    "hourly_price_mdl": 150,
+    "is_active": false,
+    "file": "lumen-mini.png",
+    "alt": "Lumen Mini · dronă albă cu vârfuri de elice corai, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63302",
+    "model": "Demo · Lumen Pro",
+    "description": "Model pentru fotografie aeriană de peisaj și arhitectură.",
+    "category": "Fotografie",
+    "autonomy_minutes": 38,
+    "weight_kg": 0.72,
+    "hourly_price_mdl": 250,
+    "is_active": false,
+    "file": "lumen-pro.png",
+    "alt": "Lumen Pro · dronă gri cu inele aurii pe brațe, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63303",
+    "model": "Demo · Cadru Air",
+    "description": "Dronă pentru secvențe video în aer liber și tururi imobiliare.",
+    "category": "Filmare",
+    "autonomy_minutes": 32,
+    "weight_kg": 0.595,
+    "hourly_price_mdl": 220,
+    "is_active": false,
+    "file": "cadru-air.png",
+    "alt": "Cadru Air · dronă albastru deschis cu brațe argintii, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63304",
+    "model": "Demo · Cadru Cine",
+    "description": "Model pentru cadre panoramice și filmări de durată mai mare.",
+    "category": "Filmare",
+    "autonomy_minutes": 42,
+    "weight_kg": 0.95,
+    "hourly_price_mdl": 350,
+    "is_active": false,
+    "file": "cadru-cine.png",
+    "alt": "Cadru Cine · dronă neagră cu o cameră de cinema suspendată, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63305",
+    "model": "Demo · Atlas View",
+    "description": "Dronă pentru inspecția vizuală a acoperișurilor și fațadelor.",
+    "category": "Inspecții",
+    "autonomy_minutes": 35,
+    "weight_kg": 0.88,
+    "hourly_price_mdl": 300,
+    "is_active": false,
+    "file": "atlas-view.png",
+    "alt": "Atlas View · dronă portocalie cu două obiective, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63306",
+    "model": "Demo · Atlas Survey",
+    "description": "Model pentru documentarea vizuală a terenurilor și șantierelor.",
+    "category": "Inspecții",
+    "autonomy_minutes": 45,
+    "weight_kg": 1.25,
+    "hourly_price_mdl": 400,
+    "is_active": false,
+    "file": "atlas-survey.png",
+    "alt": "Atlas Survey · dronă albă cu tren de aterizare înalt, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63307",
+    "model": "Demo · Lumen Neo",
+    "description": "Dronă compactă cu protecții circulare pentru fotografii de interior.",
+    "category": "Fotografie",
+    "autonomy_minutes": 22,
+    "weight_kg": 0.215,
+    "hourly_price_mdl": 130,
+    "is_active": false,
+    "file": "lumen-neo.png",
+    "alt": "Lumen Neo · dronă verde pal cu protecții circulare, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63308",
+    "model": "Demo · Cadru Sport",
+    "description": "Model agil cu o cameră de acțiune pentru filmări sportive.",
+    "category": "Filmare",
+    "autonomy_minutes": 18,
+    "weight_kg": 0.42,
+    "hourly_price_mdl": 210,
+    "is_active": false,
+    "file": "cadru-sport.png",
+    "alt": "Cadru Sport · dronă albastră cu o cameră de acțiune, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63309",
+    "model": "Demo · Atlas Compact",
+    "description": "Dronă pliabilă pentru inspecții vizuale și documentarea clădirilor.",
+    "category": "Inspecții",
+    "autonomy_minutes": 30,
+    "weight_kg": 0.63,
+    "hourly_price_mdl": 260,
+    "is_active": false,
+    "file": "atlas-compact.png",
+    "alt": "Atlas Compact · dronă galbenă cu elice negre, imagine generată cu IA"
+  },
+  {
+    "id": "da8fc761-7b0d-4f90-9de3-440630f63310",
+    "model": "Demo · Cadru Horizon",
+    "description": "Model pentru secvențe panoramice și filmări de peisaj.",
+    "category": "Filmare",
+    "autonomy_minutes": 40,
+    "weight_kg": 0.815,
+    "hourly_price_mdl": 320,
+    "is_active": false,
+    "file": "cadru-horizon.png",
+    "alt": "Cadru Horizon · dronă vișinie cu brațe negre, imagine generată cu IA"
+  }
+]

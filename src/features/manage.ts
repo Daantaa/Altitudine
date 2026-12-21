@@ -4,34 +4,30 @@ import { text } from "@/lib/domain";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-const desc = z.string().trim().min(1).max(4000);
-const drone = z.object({
-  model: text,
-  category: text,
-  description: desc,
-  autonomy_minutes: z.coerce.number().int().positive(),
-  weight_kg: z
-    .string()
-    .regex(/^\d{1,5}(\.\d{1,3})?$/)
-    .transform(Number)
-    .pipe(z.number().positive()),
-  hourly_price_mdl: z
-    .string()
-    .regex(/^\d{1,8}(\.\d{1,2})?$/)
-    .transform(Number)
-    .pipe(z.number().positive()),
-});
-const point = z.object({ name: text, city: text, address: desc });
+import { drone, point, fieldError } from "@/lib/inventory";
+function validImage(file: File) {
+  return (
+    ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+    file.size <= 5242880 &&
+    file.size >= 12
+  );
+}
 export async function save(fleet: boolean, id: string, f: FormData) {
   const { db } = await guard(true);
   const base = fleet ? "/admin/drone" : "/admin/locatii";
-  const path = base + "/" + (id === "nou" ? "nou" : checkId(id));
+  if (id !== "nou") checkId(id);
+  const image = f.get("image");
+  if (fleet && image instanceof File && image.size && !validImage(image))
+    return {
+      field: "image",
+      message: "Alegeți o imagine JPEG, PNG sau WebP de maximum 5 MB.",
+    };
   const raw = Object.fromEntries(f);
   const is_active = f.has("is_active");
   let result;
   if (fleet) {
     const parsed = drone.safeParse(raw);
-    if (!parsed.success) redirect(path + "?msg=invalid");
+    if (!parsed.success) return fieldError(parsed.error);
     const values = { ...parsed.data, is_active };
     const table = db.from("drones");
     result = await (
@@ -41,7 +37,7 @@ export async function save(fleet: boolean, id: string, f: FormData) {
       .single();
   } else {
     const parsed = point.safeParse(raw);
-    if (!parsed.success) redirect(path + "?msg=invalid");
+    if (!parsed.success) return fieldError(parsed.error);
     const values = {
       ...parsed.data,
       is_active,
@@ -54,13 +50,38 @@ export async function save(fleet: boolean, id: string, f: FormData) {
       .select("id")
       .single();
   }
-  if (result.error) redirect(path + "?msg=error");
+  if (result.error) {
+    const code = result.error.code;
+    return {
+      field: "",
+      message:
+        code === "42501"
+          ? "Nu aveți permisiunea de salvare. Verificați rolul de administrator și politicile Supabase."
+          : code === "23505"
+            ? "Înregistrarea există deja."
+            : code === "PGRST204" || code === "42P01"
+              ? "Structura bazei de date este incompletă. Verificați migrările Supabase."
+              : "Salvarea a eșuat. Verificați conexiunea și reîncercați.",
+    };
+  }
+  if (fleet && id === "nou" && image instanceof File && image.size) {
+    f.set("alt", String(f.get("model")).trim());
+    f.set("order", "0");
+    return photo(result.data.id, "", f, true);
+  }
   revalidatePath("/", "layout");
   redirect(base + "/" + result.data.id + "?msg=saved");
 }
-export async function photo(id: string, remove: string, f: FormData) {
+export async function photo(
+  id: string,
+  remove: string,
+  f: FormData,
+  created = false,
+) {
   const { db } = await guard(true);
   const path = "/admin/drone/" + checkId(id) + "?msg=";
+  const failUpload = (reason: string): never =>
+    redirect(path + (created ? "partial" : reason));
   const storage = db.storage.from("drone-images");
   let msg = "saved";
   if (remove) {
@@ -82,9 +103,9 @@ export async function photo(id: string, remove: string, f: FormData) {
       .min(0)
       .max(999)
       .safeParse(f.get("order"));
-    if (!alt.success || !order.success) redirect(path + "invalid");
-    if (!(file instanceof File) || file.size > 5242880 || file.size < 12)
-      redirect(path + "image");
+    if (!alt.success || !order.success) return failUpload("invalid");
+    if (!(file instanceof File) || !validImage(file))
+      return failUpload("image");
     const buf = Buffer.from(await file.slice(0, 12).arrayBuffer());
     const ext =
       file.type === "image/jpeg" && buf.toString("hex").startsWith("ffd8ff")
@@ -97,19 +118,22 @@ export async function photo(id: string, remove: string, f: FormData) {
               buf.toString("ascii", 8) === "WEBP"
             ? "webp"
             : "";
-    if (!ext) redirect(path + "image");
+    if (!ext) return failUpload("image");
     const key = id + "/" + crypto.randomUUID() + "." + ext;
     if ((await storage.upload(key, file, { upsert: false })).error)
-      redirect(path + "error");
-    const { error } = await db
-      .from("drone_images")
-      .insert({
-        drone_id: id,
-        storage_path: key,
-        alt_text: alt.data,
-        sort_order: order.data,
-      });
-    if (error) msg = (await storage.remove([key])).error ? "cleanup" : "error";
+      return failUpload("imageUpload");
+    const { error } = await db.from("drone_images").insert({
+      drone_id: id,
+      storage_path: key,
+      alt_text: alt.data,
+      sort_order: order.data,
+    });
+    if (error)
+      msg = (await storage.remove([key])).error
+        ? "cleanup"
+        : created
+          ? "partial"
+          : "imageUpload";
   }
   revalidatePath("/", "layout");
   redirect(path + msg);
