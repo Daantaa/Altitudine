@@ -152,11 +152,3 @@ Altitudine/
 ├── package.json               Dependențe și comenzi npm
 └── package-lock.json          Versiunile exacte ale dependențelor
 ```
-
-## Documentație suplimentară
-
-- [Ghidul clientului și al administratorului](GHID.md)
-- [Arhitectura sistemului și relațiile dintre tabele](ARCHITECTURE.md)
-- [Configurarea detaliată a mediului](SETUP.md)
-- [Raportul de testare](TEST_REPORT.md)
-- [Raportul de implementare](IMPLEMENTATION_REPORT.md)
