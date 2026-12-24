@@ -1,3 +1,4 @@
+import { PendingCount } from "@/components/notifications";
 import { guard, read } from "@/lib/supabase";
 import { money } from "@/lib/domain";
 import Charts from "@/components/charts";
@@ -39,7 +40,9 @@ export default async function Page() {
         <h1>Panou general</h1>
         <div className="row">
           <CTA href="/admin/drone/nou">Adaugă dronă</CTA>
-          <CTA outline href="/admin/inchirieri?filter=pending">Cereri în așteptare</CTA>
+          <CTA outline href="/admin/inchirieri?filter=pending">
+            Cereri în așteptare <PendingCount initial={counts.pending ?? 0} />
+          </CTA>
         </div>
       </div>
       {!read(locations).length && (

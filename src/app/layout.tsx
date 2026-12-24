@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { NotificationBell } from "@/components/notifications";
 import { Validation } from "@/components/validation";
 import "@fontsource-variable/manrope";
 import "./style.css";
@@ -57,10 +59,15 @@ export default async function Layout({
           Salt la conținut
         </a>
         <header>
-          <div className="wrap bar">
+          <div className={user ? "wrap bar signed" : "wrap bar"}>
             <Brand />
             <nav>{nav}</nav>
             <div className="account">{account}</div>
+            {user && (
+              <Suspense fallback={null}>
+                <NotificationBell key={user.id} userId={user.id} />
+              </Suspense>
+            )}
             <CTA href="/drone">
               Rezervă o dronă <ArrowUpRight size={16} />
             </CTA>
@@ -72,25 +79,45 @@ export default async function Layout({
         </header>
         <main id="continut">{children}</main>
         <footer>
-          <div className="wrap stack">
-            <div className="row between">
+          <div className="wrap foot">
+            <div className="foot-brand">
               <Brand />
-              <div className="row">{nav}</div>
-            </div>
-            <div className="row between">
-              <span>Închirieri de drone · Republica Moldova</span>
+              <p>Închirieri de drone în Republica Moldova</p>
               {process.env.CONTACT_EMAIL && (
                 <a href={"mailto:" + process.env.CONTACT_EMAIL}>
                   {process.env.CONTACT_EMAIL}
                 </a>
               )}
-              <a href="https://commons.wikimedia.org/wiki/File:DJI_phantom_Drone.jpg">
-                Fotografie de TheSachuHopes
-              </a>
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/">
-                CC BY-SA 4.0
-              </a>
             </div>
+            <nav aria-label="Informații">
+              <strong>Despre Altitudine</strong>
+              <Link href="/#despre">Despre noi</Link>
+              <Link href="/#pasi">Cum funcționează</Link>
+              <Link href="/#faq">Întrebări frecvente</Link>
+            </nav>
+            <nav aria-label="Acces rapid">
+              <strong>Acces rapid</strong>
+              <Link href="/drone">Catalog de drone</Link>
+              {user ? (
+                <>
+                  <Link
+                    href={
+                      user.role === "admin"
+                        ? "/admin/inchirieri"
+                        : "/client/inchirieri"
+                    }
+                  >
+                    Închirieri
+                  </Link>
+                  <Link href="/client/profil">Profilul meu</Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/autentificare">Autentificare</Link>
+                  <Link href="/inregistrare">Înregistrare</Link>
+                </>
+              )}
+            </nav>
           </div>
         </footer>
       </body>

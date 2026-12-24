@@ -15,7 +15,7 @@ const fields = await rows(
   "select * from information_schema.columns where table_schema='public' order by ordinal_position",
 );
 const funcs = await rows(
-  "select proname,proargnames,proargtypes::regtype[]::text args, t.typname from pg_proc p join pg_type t on t.oid=p.prorettype where p.pronamespace='public'::regnamespace and proname in ('book','transition','available','passed','inspect','metrics','is_admin')",
+  "select proname,proargnames,proargtypes::regtype[]::text args, t.typname from pg_proc p join pg_type t on t.oid=p.prorettype where p.pronamespace='public'::regnamespace and proname in ('book','transition','available','passed','inspect','metrics','is_admin','rental_recipient')",
 );
 const stage = (await rows("select unnest(enum_range(null::stage)) s"))
   .map((r) => JSON.stringify(r.s))
@@ -62,7 +62,7 @@ for (const f of funcs)
       .join(";") +
     "};Returns:" +
     type(f.typname) +
-    (f.proname === "passed" ? "|null" : "") +
+    (["passed", "rental_recipient"].includes(f.proname) ? "|null" : "") +
     "};\n";
 fs.mkdirSync("src/types", { recursive: true });
 fs.writeFileSync(

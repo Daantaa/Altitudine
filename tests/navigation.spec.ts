@@ -3,6 +3,9 @@ test("navigare publică", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("Vezi lumea");
   await expect(page.locator(".scene img")).toHaveJSProperty("complete", true);
+  await expect(page.locator("footer")).not.toContainText("TheSachuHopes");
+  await page.getByRole("button", { name: "Imaginea următoare" }).click();
+  await expect(page.locator(".show-controls a")).toHaveText("Filmare");
   await page.getByRole("link", { name: "Explorează dronele" }).click();
   await expect(page).toHaveURL(/\/drone$/);
   await page.goBack();

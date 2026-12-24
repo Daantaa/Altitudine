@@ -3,7 +3,7 @@ import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import fs from "node:fs";
 export const db = new PGlite({ extensions: { btree_gist } });
 await db.exec(`create role anon;create role authenticated;create schema auth;
-create table auth.users(id uuid primary key,raw_user_meta_data jsonb);
+create table auth.users(id uuid primary key,raw_user_meta_data jsonb,email text,email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
 grant usage on schema auth to authenticated,anon;
 create schema storage;

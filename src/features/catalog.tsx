@@ -55,6 +55,18 @@ export function Specs({ d }: { d: Row<"drones"> }) {
     </div>
   );
 }
+import { cache } from "react";
+export const categoriesList = cache(async () => {
+  if (!ready) return [];
+  const db = await client();
+  return [
+    ...new Set(
+      read(
+        await db.from("drones").select("category").eq("is_active", true),
+      ).map((x) => x.category),
+    ),
+  ];
+});
 export async function Results({
   p = {},
   featured = false,
@@ -77,7 +89,7 @@ export async function Results({
   if (p.q) query = query.ilike("model", term(p.q));
   if (p.filter) query = query.eq("category", p.filter);
   const price = ["asc", "desc"].includes(p.sort || "");
-  const [result, cats] = await Promise.all([
+  const [result, categories] = await Promise.all([
     query
       .order(
         price
@@ -89,10 +101,9 @@ export async function Results({
       )
       .order("id")
       .range(from, featured ? 2 : to),
-    db.from("drones").select("category").eq("is_active", true),
+    categoriesList(),
   ]);
-  const rows = read(result),
-    categories = [...new Set(read(cats).map((x) => x.category))];
+  const rows = read(result);
   const images = await photos(rows.map((x) => x.id));
   return (
     <div className="stack">

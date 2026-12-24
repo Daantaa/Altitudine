@@ -267,6 +267,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      rental_recipient: { Args: { r: string }; Returns: string | null };
       available: {
         Args: { d: string; s: string; e: string };
         Returns: boolean;

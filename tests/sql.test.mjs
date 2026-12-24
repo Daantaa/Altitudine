@@ -93,6 +93,10 @@ test("Auth trigger, RLS, privileges and booking invariants", async () => {
   await as(one);
   const r = await value(book(0, 30));
   await fail(inspect(r, true), "denied");
+  const recipient = "select rental_recipient('" + r + "')";
+  await fail(recipient, "denied");
+  await as();
+  await run("update auth.users set email='test@example.org', email_confirmed_at=now() where id='" + one + "'");
   await as(admin);
   await run("update drones set hourly_price_mdl=200");
   assert.equal(
@@ -103,6 +107,10 @@ test("Auth trigger, RLS, privileges and booking invariants", async () => {
   );
   await fail(move(r, "active"), "state");
   await run(move(r, "confirmed"));
+  assert.equal(await value(recipient), "test@example.org");
+  await as(two);
+  await fail(recipient, "denied");
+  await as(admin);
   await fail(move(r, "active"), "inspection");
   await run(inspect(r, false));
   await fail(move(r, "active"), "inspection");

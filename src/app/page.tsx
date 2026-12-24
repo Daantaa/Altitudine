@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Showcase } from "@/components/showcase";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -12,7 +12,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { CTA } from "@/components/ui";
-import { Results } from "@/features/catalog";
+import { Results, categoriesList } from "@/features/catalog";
 const steps = [
   [Drone, "Alege drona", "Compară autonomia, greutatea și tariful pe oră."],
   [
@@ -49,7 +49,8 @@ const faq = [
     "Nu există o altă rezervare care să blocheze perioada. Predarea depinde și de returnarea dronei de către clientul anterior și de rezultatul inspecției.",
   ],
 ];
-export default function Home() {
+export default async function Home() {
+  const categories = await categoriesList();
   return (
     <>
       <div className="wash">
@@ -76,16 +77,7 @@ export default function Home() {
               </CTA>
             </div>
           </div>
-          <div className="scene">
-            <Image
-              src="/flight.jpg"
-              alt="Dronă albă cu cameră în zbor"
-              fill
-              priority
-              sizes="(max-width:800px) 100vw, 620px"
-            />
-            <span>Imagine ilustrativă</span>
-          </div>
+          <Showcase categories={categories} />
         </section>
       </div>
       <div className="wrap perks">

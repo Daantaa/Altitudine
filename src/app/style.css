@@ -583,3 +583,239 @@ th {
     font-size: 11px;
   }
 }
+
+.foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px;
+  padding: 12px 0;
+}
+.foot nav,
+.foot-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+.foot strong {
+  color: var(--ink);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.foot a:not(.brand) {
+  font-weight: 600;
+}
+.foot .brand {
+  color: var(--ink);
+}
+.scene.showcase {
+  isolation: isolate;
+  background: #e0e3ec;
+  box-shadow: 0 12px 30px #14284d12;
+}
+.showcase img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: -4% 0 0;
+  z-index: -1;
+  animation: arrive 0.38s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+}
+.frame-index {
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  color: #34455e;
+  font-size: 12px;
+}
+.show-controls {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.show-controls div {
+  margin-right: auto;
+}
+.show-controls a,
+.show-controls button,
+.bell,
+.inbox button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.show-controls button,
+.show-controls a,
+.bell {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.show-controls a {
+  width: auto;
+  padding-inline: 15px;
+  border-radius: 22px;
+}
+.show-controls button:hover,
+.bell:hover {
+  color: var(--blue);
+}
+.notifications {
+  position: relative;
+}
+.bell {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.counter {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #c32c3c;
+  color: #fff;
+  min-width: 21px;
+  height: 21px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 0 5px;
+}
+.bell .counter {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+}
+.inbox {
+  position: absolute;
+  top: 50px;
+  right: -12px;
+  width: min(380px, 94vw);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 50px #10294d25;
+  max-height: 70dvh;
+  overflow: auto;
+}
+.inbox > .row,
+.inbox > a,
+.inbox > p {
+  display: flex;
+  gap: 6px;
+  padding: 14px 16px;
+}
+.inbox > .row {
+  position: sticky;
+  top: 0;
+  background: white;
+  font-size: 15px;
+}
+.inbox button {
+  color: var(--blue);
+  font-size: 12px;
+}
+.inbox > a {
+  flex-direction: column;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  gap: 2px;
+}
+.inbox a.unread {
+  background: #eef5ff;
+  border-left: 3px solid var(--blue);
+}
+.inbox a.seen {
+  color: var(--muted);
+}
+.inbox a:hover {
+  background: #e4efff;
+  text-decoration: none;
+}
+@media (max-width: 1350px) {
+  .signed > nav,
+  .signed .account {
+    display: none;
+  }
+  .signed .mobile {
+    display: flex;
+  }
+  .signed .mobile nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    background: white;
+    flex-direction: column;
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+    max-height: 80dvh;
+    overflow: auto;
+  }
+  .notifications {
+    margin-left: auto;
+  }
+  .signed > .btn {
+    margin-left: 0;
+  }
+}
+@media (max-width: 800px) {
+  .inbox {
+    position: fixed;
+    top: 66px;
+    right: 3vw;
+  }
+  .foot {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+  }
+  .foot-brand {
+    grid-column: 1/-1;
+  }
+  .scene.showcase {
+    aspect-ratio: 1.28;
+  }
+  .showcase img {
+    height: 88%;
+    top: 0;
+  }
+  .show-controls {
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+  }
+  .frame-index {
+    top: 6px;
+    left: 12px;
+  }
+  .show-controls button,
+  .show-controls a {
+    height: 36px;
+  }
+  .show-controls button {
+    width: 36px;
+  }
+}
+@media (max-width: 450px) {
+  .signed > .btn {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase img {
+    animation: none;
+  }
+}

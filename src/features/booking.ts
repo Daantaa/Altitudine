@@ -1,4 +1,5 @@
 "use server";
+import { notifyRental } from "./mail";
 import { guard } from "@/lib/supabase";
 import { period, profile, messages, stages } from "@/lib/domain";
 import { redirect } from "next/navigation";
@@ -53,6 +54,7 @@ export async function request(f: FormData) {
   }
   const { data, error } = await db.rpc("book", { d, l, s, e, rate });
   if (error) return problem(error);
+  notifyRental(db, data, "pending", false);
   revalidatePath("/client", "layout");
   revalidatePath("/admin", "layout");
   redirect("/client/inchirieri/" + data + "?msg=booked");
@@ -76,7 +78,7 @@ export async function edit(id: string, f: FormData) {
   redirect(path + "?msg=" + (error ? "error" : "saved"));
 }
 export async function change(admin: boolean, r: string, f: FormData) {
-  const { db } = await guard(admin);
+  const { db, user } = await guard(admin);
   const path = (admin ? "/admin" : "/client") + "/inchirieri/" + r;
   const n = String(f.get("n") || "").trim();
   if (!z.uuid().safeParse(r).success || n.length > 1200) redirect("/");
@@ -94,6 +96,7 @@ export async function change(admin: boolean, r: string, f: FormData) {
     const to = stages.safeParse(f.get("target"));
     if (to.success && (admin || to.data === "cancelled")) {
       const { error } = await db.rpc("transition", { r, target: to.data, n });
+      if (!error) notifyRental(db, r, to.data, user.role === "admin");
       failure = error ? problem(error) : "saved";
     }
   }
